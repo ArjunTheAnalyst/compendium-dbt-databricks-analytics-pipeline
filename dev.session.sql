@@ -23,3 +23,6 @@ FROM
     dev.information_schema.columns
 WHERE
     table_name IN ('staging_job_postings', 'staging_job_skills');
+
+-- Drop schema and corresponding tables after generate_schema_name macro
+DROP SCHEMA dev.default_staging CASCADE;

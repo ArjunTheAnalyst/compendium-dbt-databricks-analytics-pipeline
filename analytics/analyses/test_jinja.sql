@@ -1,4 +1,5 @@
-{% set roles = ['data analyst', 'data scientist', 'data engineer'] -%}
+{% set roles = dbt_utils.get_column_values(table = ref('staging_job_postings'), column = 'search_term') -%}
+
 {% for role in roles -%}
 SELECT
     search_term,

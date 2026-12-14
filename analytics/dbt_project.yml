@@ -15,12 +15,12 @@ models:
     
     staging:
       +materialized: view
-      +schema: staging
+      +schema: staging # custom_schema_name
 
     intermediate:
       +materialized: view
-      +schema: intermediate
+      +schema: intermediate # custom_schema_name
 
     marts:
       +materialized: table
-      +schema: marts
+      +schema: marts # custom_schema_name
