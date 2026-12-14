@@ -26,3 +26,58 @@ WHERE
 
 -- Drop schema and corresponding tables after generate_schema_name macro
 DROP SCHEMA dev.default_staging CASCADE;
+
+-- Clean `job_salary` column
+SELECT DISTINCT
+    job_salary,
+    TRY_CAST(
+    REPLACE(
+    REGEXP_EXTRACT(
+    SPLIT(job_salary, '–')[0], '([0-9][0-9.,]*)', 1), ',', '') AS DECIMAL(15, 2))
+
+    *
+
+    CASE
+    UPPER(
+    REGEXP_EXTRACT(
+    SPLIT(job_salary, '–')[0], '[0-9][0-9.,]*([KkMm])', 1))
+    WHEN 'K' THEN 1000
+    WHEN 'M' THEN 1000000
+    ELSE 1
+    END AS salary_min
+
+    ,
+
+    TRY_CAST(
+    REPLACE(
+    REGEXP_EXTRACT(
+    ELEMENT_AT(SPLIT(job_salary, '–'), -1), '([0-9][0-9.,]*)', 1), ',', '') AS DECIMAL(15, 2))
+
+    *
+
+    CASE
+    UPPER(
+    REGEXP_EXTRACT(
+    ELEMENT_AT(SPLIT(job_salary, '–'), -1), '[0-9][0-9.,]*(K|k|M|m)', 1))
+    WHEN 'K' THEN 1000
+    WHEN 'M' THEN 1000000
+    ELSE 1
+    END AS salary_max,
+
+    NULLIF(
+    TRIM(
+    REGEXP_EXTRACT(job_salary, r'an?\s(year|month|week|day|hour)', 1)), '') AS salary_period,
+
+    COALESCE(
+    NULLIF(
+    TRIM(
+    REGEXP_EXTRACT(job_salary, '^([^0-9]+)', 1)), ''), 'USD') AS currency
+FROM
+    dev.staging.staging_job_postings;
+
+-- Verify `fact_job_postings` row count
+SELECT
+    COUNT(*) AS row_cnt,
+    COUNT(DISTINCT job_id) AS distinct_row_cnt
+FROM
+    dev.marts.fact_job_postings;

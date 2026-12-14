@@ -5,7 +5,7 @@ models:
       Error rows from the scraper have been removed.
     columns:
       - name: job_id
-        description: > 
+        description: >
           The job ID from the source platform. 
           Not unique at this grain, as the same job can appear multiple times across multiple scrape dates.
       - name: search_term
@@ -32,8 +32,23 @@ models:
         description: Relative time since posting (e.g., '10 hours ago'). Currently kept as raw text.
       - name: job_salary
         description: The raw salary text. Not yet parsed into numeric values.
-      # - name: job_extensions_raw
-      #   description: Raw JSON containing additional job details (e.g., benefits). Not yet parsed.
+      - name: salary_min
+        description: >
+          The calculated lower bound of the salary range. 
+          Extracts the first number, applies K/M multipliers, and casts to a decimal.
+      - name: salary_max
+        description: >
+          The calculated upper bound of the salary range. 
+          Extracts the last number, applies K/M multipliers, and casts to a decimal.
+      - name: salary_period
+        description: >
+          The time frame for the salary (e.g., year, month, hour). Null if not specified.
+      - name: salary_currency
+        description: >
+          The currency symbol extracted from the text (e.g., $, £, ₹). Defaults to USD if no symbol is found.
+      - name: salary_avg
+        description: >
+          The midpoint of the salary range, calculated as (salary_min + salary_max) / 2.
       - name: has_no_degree_mentioned
         description: Boolean flag indicating if the job has a degree requirement.
       - name: has_paid_time_off
