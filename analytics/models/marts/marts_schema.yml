@@ -56,13 +56,13 @@ models:
         description: Natural key; trimmed upstream in staging.
       - name: total_job_postings
         description: Jobs posted by the company.
-      - name: avg_salary_year
+      - name: salary_year_avg
         description: >
           Average salary_avg across the company's USD yearly postings (conditional
           aggregation — the filter lives in the AVG, so total_job_postings still
           counts every job); null when none qualify.
 
-  - name: dim_skill
+  - name: dim_skills
     description: One row per skill; the seed provides the taxonomy, the data provides the counts.
     columns:
       - name: skill_id
@@ -73,7 +73,7 @@ models:
         description: Skill category from the seed taxonomy.
       - name: subcategory
         description: Skill subcategory from the seed taxonomy.
-      - name: postings_with_skill
+      - name: job_postings_count
         description: >
           Distinct postings observed with this skill; 0 when a seeded skill
           never appears in the data.
