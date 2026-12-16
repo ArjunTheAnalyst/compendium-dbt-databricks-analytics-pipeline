@@ -8,8 +8,14 @@ models:
         description: >
           The job ID from the source platform. 
           Not unique at this grain, as the same job can appear multiple times across multiple scrape dates.
+        data_tests:
+          - not_null
       - name: search_term
         description: The job role used for the search.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Data Analyst', 'Data Engineer', 'Data Scientist']
       - name: search_date
         description: The date the data was scraped.
       - name: searched_at
@@ -26,6 +32,12 @@ models:
         description: The platform where the job was posted (e.g., LinkedIn).
       - name: job_schedule_type
         description: The employment type (e.g., Full-time, Contract). Null values are intentionally left as-is.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Full-time', 'Part-time', 'Contractor', 'Internship']
+              config:
+                severity: warn
       - name: job_work_from_home
         description: Boolean flag indicating whether the job is remote.
       - name: job_posted_at
@@ -36,10 +48,14 @@ models:
         description: >
           The calculated lower bound of the salary range. 
           Extracts the first number, applies K/M multipliers, and casts to a decimal.
+        data_tests:
+          - non_negative
       - name: salary_max
         description: >
           The calculated upper bound of the salary range. 
           Extracts the last number, applies K/M multipliers, and casts to a decimal.
+        data_tests:
+          - non_negative
       - name: salary_period
         description: >
           The time frame for the salary (e.g., year, month, hour). Null if not specified.

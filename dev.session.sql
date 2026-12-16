@@ -81,3 +81,8 @@ SELECT
     COUNT(DISTINCT job_id) AS distinct_row_cnt
 FROM
     dev.marts.fact_job_postings;
+
+SELECT
+    DISTINCT job_schedule_type
+FROM
+    dev.staging.staging_job_postings;

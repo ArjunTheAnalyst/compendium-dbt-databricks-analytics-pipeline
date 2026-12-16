@@ -4,7 +4,9 @@ WITH source AS
 FROM
     {{ source('jobs', 'raw_job_postings') }}
 WHERE
-    error IS NULL),
+    error IS NULL
+AND
+    job_id IS NOT NULL),
 
 parsed AS
 (SELECT
@@ -51,12 +53,11 @@ cleaned AS
     search_date,
     search_term,
     search_location,
-
     {% set extension_keywords = ['No degree mentioned', 'Paid time off', 'Health insurance', 'Dental insurance'] -%}
-    {% for keyword in extension_keywords -%}
-    ARRAY_CONTAINS(job_extensions,
-    '{{ keyword }}') AS has_{{ keyword | lower | replace(" ", "_") }}{{ ',' if not loop.last else '' }}
-    {% endfor %}
+    {% for keyword in extension_keywords %}
+    ARRAY_CONTAINS(job_extensions, '{{ keyword }}') 
+    AS has_{{ clean_text(keyword) }}{{ ',' if not loop.last else '' }}
+    {%- endfor %}
 FROM
     parsed)
 
