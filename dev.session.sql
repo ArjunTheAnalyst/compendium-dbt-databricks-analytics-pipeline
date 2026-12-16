@@ -1,6 +1,8 @@
+-- Inpect raw table schema
 DESCRIBE raw.jobs.raw_job_postings;
 
--- Sanity check
+
+-- Sanity check: row counts for staging tables
 SELECT
     'staging_job_postings' AS table_name,
     COUNT(*) AS row_count
@@ -15,7 +17,8 @@ SELECT
 FROM
     dev.default_staging.staging_job_skills;
 
--- Check descriptions
+
+-- Verify persisted column descriptions
 SELECT
     column_name,
     comment
@@ -24,10 +27,12 @@ FROM
 WHERE
     table_name IN ('staging_job_postings', 'staging_job_skills');
 
--- Drop schema and corresponding tables after generate_schema_name macro
+
+-- Cleanup: drop old schema and tables
 DROP SCHEMA dev.default_staging CASCADE;
 
--- Clean `job_salary` column
+
+-- Validate salary parsing logic
 SELECT DISTINCT
     job_salary,
     TRY_CAST(
@@ -75,14 +80,40 @@ SELECT DISTINCT
 FROM
     dev.staging.staging_job_postings;
 
--- Verify `fact_job_postings` row count
+
+-- Verify fact table grain (row count vs distinct job_id)
 SELECT
     COUNT(*) AS row_cnt,
     COUNT(DISTINCT job_id) AS distinct_row_cnt
 FROM
     dev.marts.fact_job_postings;
 
+
+-- Inspect distinct schedule types
 SELECT
     DISTINCT job_schedule_type
 FROM
     dev.staging.staging_job_postings;
+
+
+-- Inspect annual USD salaries >= $1M
+SELECT
+    job_id,
+    search_term,
+    job_title,
+    salary_min,
+    salary_max,
+    salary_period,
+    salary_currency
+FROM
+    dev.staging.staging_job_postings
+WHERE
+    salary_period LIKE 'year'
+AND
+    salary_currency LIKE 'USD'
+AND
+    (
+        salary_min >= 1000000
+        OR
+        salary_max >= 1000000
+    );

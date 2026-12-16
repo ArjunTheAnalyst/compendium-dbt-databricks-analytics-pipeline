@@ -1,3 +1,4 @@
+-- Job postings count by search role
 SELECT
     search_term AS role,
     COUNT(*) AS job_postings_count
