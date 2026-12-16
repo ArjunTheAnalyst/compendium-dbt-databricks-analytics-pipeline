@@ -30,3 +30,9 @@ However, it is ignored by `dbt build` and `dbt run`.
 
 `seeds/`<br>
 Seeds are small, static CSV lookup tables (e.g., skill taxonomies, category mappings) that are version-controlled alongside your code.
+
+## dbt Unit Test
+A `dbt unit test` feeds a small set of mock input rows into the model to verify that the SQL logic produces the exact expected output—catching bugs before it ever touches the real data.
+```
+dbt test --select test_parse_salary_shape
+```
