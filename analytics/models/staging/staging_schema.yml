@@ -1,3 +1,5 @@
+# Model documentation
+
 models:
   - name: staging_job_postings
     description: >

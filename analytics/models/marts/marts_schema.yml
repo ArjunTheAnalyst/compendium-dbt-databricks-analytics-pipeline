@@ -1,3 +1,5 @@
+# Model documentation
+
 models:
   - name: fact_job_postings
     description: >
