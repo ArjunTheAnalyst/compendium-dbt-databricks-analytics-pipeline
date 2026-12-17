@@ -48,3 +48,7 @@ SCD Type 2 tracks historical changes by adding a new row for every updated versi
 ```
 dbt snapshot --vars 'as_of: 2025-7-01'
 ```
+
+### Backfill vs. Native dbt Snapshot
+- The backfill query is fully independent—it must be run manually once to build the snapshot table directly from `staging_job_postings`.
+- By contrast, `snapshots.yml` and the ephemeral model (`staging_job_postings_current`) are connected and work together for dbt's native snapshot runs going forward.
