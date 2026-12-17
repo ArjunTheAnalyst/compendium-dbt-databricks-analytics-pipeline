@@ -30,7 +30,7 @@ WHERE
 
 -- Cleanup: drop old schema and tables
 DROP SCHEMA dev.default_staging CASCADE;
-
+DROP VIEW dev.staging.staging_job_postings_current;
 
 -- Validate salary parsing logic
 SELECT DISTINCT
@@ -117,3 +117,48 @@ AND
         OR
         salary_max >= 1000000
     );
+
+
+-- Check earliest scrape time
+SELECT
+    searched_at
+FROM
+    dev.staging.staging_job_postings
+ORDER BY
+    searched_at
+LIMIT 1;
+
+
+-- Inspect expired historical versions of job postings
+SELECT
+    job_id,
+    job_title,
+    salary_min,
+    salary_max,
+    dbt_valid_from,
+    dbt_valid_to
+FROM
+    dev.snapshots.job_postings_snapshot
+WHERE
+    dbt_valid_to IS NOT NULL;
+
+
+-- Snapshot table row count
+SELECT
+    COUNT(*) AS row_count
+FROM
+    dev.snapshots.job_postings_snapshot;
+
+
+-- Rank companies by number of expired (updated) job postings
+SELECT
+    company_name,
+    COUNT(DISTINCT job_id) AS jobs_changed
+FROM
+    dev.snapshots.job_postings_snapshot
+WHERE
+    dbt_valid_to IS NOT NULL
+GROUP BY
+    company_name
+ORDER BY
+    jobs_changed DESC;

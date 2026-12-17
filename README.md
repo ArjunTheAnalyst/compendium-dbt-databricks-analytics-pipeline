@@ -36,3 +36,15 @@ A `dbt unit test` feeds a small set of mock input rows into the model to verify 
 ```
 dbt test --select test_parse_salary_shape
 ```
+
+## Ephemeral
+Ephemeral models are not materialized as tables or views. Their SQL logic is injected as a CTE into downstream models, and the physical table is created by whichever downstream model references it.
+
+## SCD Type 2 (Slowly Changing Dimension)
+SCD Type 2 tracks historical changes by adding a new row for every updated version of a record. Using the `check` strategy, dbt monitors the columns listed in `check_cols`; when any value changes, it expires the old row and inserts a new one.
+
+`dbt_valid_from` and `dbt_valid_to` mark when each version was active; `dbt_valid_to IS NULL` identifies the current record.
+
+```
+dbt snapshot --vars 'as_of: 2025-7-01'
+```
