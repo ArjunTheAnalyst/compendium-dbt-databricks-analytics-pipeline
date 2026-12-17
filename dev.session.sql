@@ -162,3 +162,23 @@ GROUP BY
     company_name
 ORDER BY
     jobs_changed DESC;
+
+
+-- Delta history: rows written, source rows, updated, inserted
+SELECT
+    operation,
+    operationMetrics['numOutputRows'] AS num_rows_written,
+    operationMetrics['numSourceRows'] AS num_source_rows,
+    operationMetrics['numTargetRowsUpdated'] AS num_rows_updated,
+    operationMetrics['numTargetRowsInserted'] AS num_rows_inserted
+FROM 
+    (DESCRIBE HISTORY dev.marts.fact_job_postings)
+WHERE
+    operation IN ('CREATE OR REPLACE TABLE AS SELECT', 'MERGE')
+ORDER BY
+    version DESC;
+
+
+-- - Simulate an incremental update: remove a day's rows so the next run re-merges them
+DELETE FROM dev.marts.fact_job_postings
+WHERE search_date = '2026-06-29';

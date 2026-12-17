@@ -1,3 +1,11 @@
+{{
+    config(
+        materialized = 'incremental',
+        incremental_strategy = 'merge',
+        unique_key = 'job_id'
+    )
+}}
+
 WITH job_postings AS
 (SELECT
     *
@@ -34,3 +42,7 @@ FROM
     deduplicated
 WHERE
     RN = 1 -- Keep only the latest `job_id` record to satisfy the unique test
+{% if is_incremental() %}
+AND
+    search_date > (SELECT MAX(search_date) FROM {{ this }})
+{% endif %}

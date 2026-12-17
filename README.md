@@ -52,3 +52,29 @@ dbt snapshot --vars 'as_of: 2025-7-01'
 ### Backfill vs. Native dbt Snapshot
 - The backfill query is fully independent—it must be run manually once to build the snapshot table directly from `staging_job_postings`.
 - By contrast, `snapshots.yml` and the ephemeral model (`staging_job_postings_current`) are connected and work together for dbt's native snapshot runs going forward.
+
+## Incremental Model (`fact_job_postings`)
+```
+{{
+    config(
+        materialized = 'incremental',
+        incremental_strategy = 'merge',
+        unique_key = 'job_id'
+    )
+}}
+```
+## How it works
+- **First run (full load):** `is_incremental()` is `False`, so all deduplicated staging rows are written.
+- **Subsequent runs (incremental merge):** `is_incremental()` is `True`, adding:
+    
+    ```
+    {% if is_incremental() %}
+    AND search_date > (SELECT MAX(search_date) FROM {{ this }})
+    {% endif %}
+    ```
+Only rows with a newer `search_date` than the ones already loaded are merged into the table on `job_id` (update if matched, insert if new).
+
+### Full Refresh
+To rebuild the incremental model from scratch (drops and recreates the table):
+```
+dbt run --full-refresh --select fact_job_postings
