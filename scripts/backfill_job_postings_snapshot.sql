@@ -83,6 +83,6 @@ SELECT
 
     -- When this version expired
     -- Looks ahead to the next change for the same job; NULL means this is the active version
-    LEAD(job_id) OVER(PARTITION BY job_id ORDER BY searched_at) AS dbt_valid_to
+    LEAD(searched_at) OVER(PARTITION BY job_id ORDER BY searched_at) AS dbt_valid_to
 FROM
     changed_versions;
