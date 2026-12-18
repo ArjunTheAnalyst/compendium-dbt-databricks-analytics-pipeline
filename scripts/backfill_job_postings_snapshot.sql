@@ -86,3 +86,5 @@ SELECT
     LEAD(searched_at) OVER(PARTITION BY job_id ORDER BY searched_at) AS dbt_valid_to
 FROM
     changed_versions;
+
+-- P.S: Run once manually per environment (dev/prod) before the first dbt snapshot
