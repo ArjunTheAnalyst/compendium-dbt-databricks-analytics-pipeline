@@ -83,3 +83,7 @@ dbt run --full-refresh --select fact_job_postings
 ### Run in Production
 ```
 dbt build --target prod
+```
+
+### GitHub Pages
+https://arjuntheanalyst.github.io/compendium-dbt-databricks-analytics-pipeline/
