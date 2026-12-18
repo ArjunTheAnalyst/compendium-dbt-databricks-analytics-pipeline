@@ -78,3 +78,8 @@ Only rows with a newer `search_date` than the ones already loaded are merged int
 To rebuild the incremental model from scratch (drops and recreates the table):
 ```
 dbt run --full-refresh --select fact_job_postings
+```
+
+### Run in Production
+```
+dbt build --target prod
