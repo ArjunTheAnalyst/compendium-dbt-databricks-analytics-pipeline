@@ -182,3 +182,22 @@ ORDER BY
 -- - Simulate an incremental update: remove a day's rows so the next run re-merges them
 DELETE FROM dev.marts.fact_job_postings
 WHERE search_date = '2026-06-29';
+
+
+-- Compare total rows vs. distinct (job_id, skill_id) pairs in bridge_job_skills
+-- A reduction in the distinct count indicates duplicate (job_id, skill_id) pairs.
+-- This can happen when the same skill appears in different text formats (e.g. casing,
+-- whitespace) but maps to the same skill_id.
+SELECT
+    COUNT(*) AS row_count
+FROM
+    dev.marts.bridge_job_skills;
+
+SELECT
+    COUNT(*) AS distinct_row_count
+FROM
+    (SELECT DISTINCT
+        job_id,
+        skill_id
+    FROM
+        dev.marts.bridge_job_skills);
