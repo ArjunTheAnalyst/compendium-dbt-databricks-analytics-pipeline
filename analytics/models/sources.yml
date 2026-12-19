@@ -2,6 +2,9 @@
 
 sources: # top level dbt keyword used to define a source
   - name: jobs # name of the source used to reference in dbt models
+    description: >
+      The landing zone: raw job-market data landed by the ingestion notebook
+      (scripts/load_raw.py).
     database: raw # databricks catalog name
     schema: jobs # databricks schema name
     tables:

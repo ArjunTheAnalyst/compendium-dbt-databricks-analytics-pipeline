@@ -1,0 +1,5 @@
+data_tests:
+  - name: assert_no_high_salaries
+    description: >
+      Warns if any USD yearly salaries are abnormally high (>= $1,000,000).
+      Runs at warn severity: documents the data reality without failing the pipeline.
