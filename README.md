@@ -46,7 +46,7 @@ SCD Type 2 tracks historical changes by adding a new row for every updated versi
 `dbt_valid_from` and `dbt_valid_to` mark when each version was active; `dbt_valid_to IS NULL` identifies the current record.
 
 ```
-dbt snapshot --vars 'as_of: 2025-7-01'
+dbt snapshot --vars 'as_of: 2025-07-01'
 ```
 
 ### Backfill vs. Native dbt Snapshot
